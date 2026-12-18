@@ -1,82 +1,30 @@
 import React from "react";
-import { typeColors } from "../colors";
-import { Link } from "react-router-dom";
+import Abilities from "./pokemon/Abilities";
+import ControlDeck from "./pokemon/ControlDeck";
+import EntryPanel from "./pokemon/EntryPanel";
+import StatsPanel from "./pokemon/StatsPanel";
+import Viewer from "./pokemon/Viewer";
+import { typeColor } from "../lib/pokemon";
 
-const PokemonInfos = ({ pokemon }) => {
-  const pokemonColor = typeColors[pokemon.types[0].type.name];
-
+/** Fiche complète, présentée comme un Pokédex ouvert : visionneuse à gauche, données à droite. */
+export default function PokemonInfos({ pokemon, cry, backTo }) {
   return (
-    <div>
-      <div className="grid grid-cols-3 gap-4 mx-10 bg-slate-800 rounded-xl drop-shadow-lg">
-        <div className="col-auto">
-          <img
-            className="h-5/6 mx-auto"
-            src={pokemon.sprites.other.home.front_default}
-            alt={pokemon.name}
-          />
-        </div>
-        <div className="col-span-2 my-10 ml-10">
-          <p className="capitalize text-4xl font-semibold text-white">
-            #{pokemon.id} - {pokemon.name}
-          </p>
-          <div className="flex text-white text-lg mt-3">
-            <span className="font-semibold">Types : </span>
-            {pokemon.types.map((types, i) => {
-              return (
-                <div
-                  key={i}
-                  className="px-2 ml-2 rounded-lg"
-                  style={{ backgroundColor: typeColors[types.type.name] }}
-                >
-                  <div className="font-semibold capitalize">{types.type.name}</div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex text-white text-lg mt-2">
-            <span className="font-semibold">Abilities : </span>
-            {pokemon.abilities.map((abilities, i) => {
-              return (
-                <div key={i} className="px-1 capitalize">
-                  {abilities.ability.name}
-                </div>
-              );
-            })}
-          </div>
-          <div className="text-lg text-white mt-4">
-            <span className="font-semibold">Stats :</span>
-            <div className="grid grid-cols-2 ">
-              {pokemon.stats.map((stats, idx) => {
-                return (
-                  <div key={idx}>
-                    <p className="capitalize">
-                      {stats.base_stat} {stats.stat.name}
-                    </p>
-                    <div class="w-2/4 bg-gray-700 rounded-full h-1.5 mb-4 ">
-                      <div
-                        class="h-1.5 rounded-full"
-                        style={{
-                          backgroundColor: pokemonColor,
-                          width: `${stats.base_stat}%`,
-                        }}
-                      ></div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-      <Link to="/">
-        <div className="flex items-center justify-center mt-8">
-          <button className="py-4 px-10 rounded-xl font-semibold text-white hover:scale-105 ease-in-out duration-300 bg-slate-800">
-            Retour à la page d'accueil
-          </button>
-        </div>
-      </Link>
-    </div>
-  );
-};
+    <article
+      className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_30px_minmax(0,1fr)] lg:gap-6"
+      style={{ "--type": typeColor(pokemon.types[0]) }}
+    >
+      <section>
+        <Viewer pokemon={pokemon} />
+        <ControlDeck pokemon={pokemon} cry={cry} backTo={backTo} />
+      </section>
 
-export default PokemonInfos;
+      <div className="hinge hidden lg:block" aria-hidden="true" />
+
+      <section className="flex flex-col gap-6">
+        <EntryPanel pokemon={pokemon} />
+        <StatsPanel stats={pokemon.stats} />
+        <Abilities abilities={pokemon.abilities} />
+      </section>
+    </article>
+  );
+}

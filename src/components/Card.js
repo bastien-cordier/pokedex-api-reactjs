@@ -1,32 +1,57 @@
-import React from "react";
+import React, { memo, useRef } from "react";
 import { Link } from "react-router-dom";
-import { typeColors } from "../colors";
+import FavoriteButton from "./FavoriteButton";
+import TypeBadge from "./TypeBadge";
+import { prefetchPokemon } from "../lib/api";
+import { padId, typeColor } from "../lib/pokemon";
 
-const Card = ({ pokemon }) => {
-  const pokemonColor = typeColors[pokemon.types[0].type.name];
+const PREFETCH_DELAY = 150; // Survol volontaire uniquement, pas un simple passage de la souris.
+
+function Card({ pokemon, delay, eager }) {
+  const timer = useRef(null);
+  const prefetch = () => prefetchPokemon(pokemon.slug);
 
   return (
-    <div
-      className="w-64 rounded-xl shadow-md my-5 mx-2  hover:scale-105 ease-in-out duration-300"
-      style={{ backgroundColor: pokemonColor }}
-    >
-      <Link to={`/${pokemon.name}`}>
-        <img
-          className="p-8 rounded-t-lg"
-          src={pokemon.sprites.other.home.front_default}
-          alt={pokemon.name}
-        />
-        <div className="px-5 pb-5">
-          <h4 className="text-2xl capitalize font-semibold tracking-tight text-white">
-            #{pokemon.id} - {pokemon.name}
-          </h4>
-          <p className="text-md font-semibold text-white py-2">
-            Type : <span className="capitalize">{pokemon.types[0].type.name}</span>
-          </p>
+    <div className="entry-slot" style={{ "--type": typeColor(pokemon.types[0]), animationDelay: `${delay}ms` }}>
+      <Link
+        to={`/${pokemon.slug}`}
+        className="entry"
+        onPointerEnter={() => {
+          timer.current = setTimeout(prefetch, PREFETCH_DELAY);
+        }}
+        onPointerLeave={() => clearTimeout(timer.current)}
+        onFocus={prefetch}
+      >
+        <div className="entry__art">
+          <span className="absolute left-2 top-1.5 z-[1] font-pixel text-[10px] text-phosphor/90">
+            N°{padId(pokemon.id)}
+          </span>
+          {/* `loading` doit précéder `src` : React applique les attributs dans l'ordre et le navigateur
+              lance le téléchargement dès que `src` est défini. */}
+          <img
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            className="entry__sprite"
+            src={pokemon.sprite}
+            alt=""
+            width="512"
+            height="512"
+          />
+        </div>
+        <div className="px-3 pb-3 pt-2.5">
+          <h2 className="truncate text-[17px] font-semibold uppercase leading-tight tracking-wide text-white">
+            {pokemon.name}
+          </h2>
+          <div className="mt-2 flex flex-wrap gap-1">
+            {pokemon.types.map((type) => (
+              <TypeBadge key={type} type={type} />
+            ))}
+          </div>
         </div>
       </Link>
+      <FavoriteButton id={pokemon.id} name={pokemon.name} />
     </div>
   );
-};
+}
 
-export default Card;
+export default memo(Card);
